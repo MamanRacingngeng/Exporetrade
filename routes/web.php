@@ -32,6 +32,10 @@ Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->name('buyer.')->grou
     Route::post('offers/{offer}/accept', [BuyerProductRequestController::class, 'acceptOffer'])->name('offers.accept');
     Route::post('offers/{offer}/reject', [BuyerProductRequestController::class, 'rejectOffer'])->name('offers.reject');
     Route::post('requests/{productRequest}/confirm-receipt', [BuyerProductRequestController::class, 'confirmReceipt'])->name('requests.confirm_receipt');
+    
+    // Supplier browsing
+    Route::get('suppliers', [\App\Http\Controllers\Buyer\SupplierController::class, 'index'])->name('suppliers.index');
+    Route::get('suppliers/{supplier}', [\App\Http\Controllers\Buyer\SupplierController::class, 'show'])->name('suppliers.show');
 });
 
 // Admin routes
@@ -53,4 +57,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->name('suppliers.edit');
     Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
     Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
+    Route::post('suppliers/{supplier}/promote', [SupplierController::class, 'promote'])->name('suppliers.promote');
+    Route::post('suppliers/{supplier}/demote', [SupplierController::class, 'demote'])->name('suppliers.demote');
 });

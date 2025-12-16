@@ -135,4 +135,52 @@ class SupplierController extends Controller
         return redirect()->route('admin.suppliers.index')
             ->with('success', 'Supplier berhasil dihapus.');
     }
+
+    public function promote(Request $request, User $supplier)
+    {
+        if ($supplier->role !== 'supplier') {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'priority' => 'nullable|integer|min:0|max:100',
+            'featured_until' => 'nullable|date|after:today',
+        ]);
+
+        $supplier->load('supplierProfile');
+        
+        if (!$supplier->supplierProfile) {
+            return redirect()->route('admin.suppliers.index')
+                ->with('error', 'Supplier profile tidak ditemukan.');
+        }
+
+        $supplier->supplierProfile->update([
+            'is_featured' => true,
+            'priority' => $validated['priority'] ?? 50,
+            'featured_until' => $validated['featured_until'] ?? null,
+        ]);
+
+        return redirect()->route('admin.suppliers.index')
+            ->with('success', 'Supplier berhasil dipromosikan ke rekomendasi.');
+    }
+
+    public function demote(User $supplier)
+    {
+        if ($supplier->role !== 'supplier') {
+            abort(404);
+        }
+
+        $supplier->load('supplierProfile');
+        
+        if ($supplier->supplierProfile) {
+            $supplier->supplierProfile->update([
+                'is_featured' => false,
+                'priority' => 0,
+                'featured_until' => null,
+            ]);
+        }
+
+        return redirect()->route('admin.suppliers.index')
+            ->with('success', 'Supplier berhasil dihapus dari rekomendasi.');
+    }
 }
